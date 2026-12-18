@@ -14,13 +14,26 @@
                         <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
                     </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="390" height="844"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="LaunchBackdrop" translatesAutoresizingMaskIntoConstraints="NO" id="Gx4-Ld-T5V">
+                                <rect key="frame" x="0.0" y="0.0" width="390" height="844"/>
+                            </imageView>
                             <imageView opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4">
+                                <rect key="frame" x="99" y="326" width="192" height="192"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="192" id="W1k-LG-S6F"/>
+                                    <constraint firstAttribute="height" constant="192" id="H1k-LG-S7F"/>
+                                </constraints>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.023529" green="0.164706" blue="0.231373" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
+                            <constraint firstItem="Gx4-Ld-T5V" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="A1k-dA-G1W"/>
+                            <constraint firstItem="Gx4-Ld-T5V" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="B2k-dA-G2W"/>
+                            <constraint firstItem="Gx4-Ld-T5V" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="C3k-dA-G3W"/>
+                            <constraint firstItem="Gx4-Ld-T5V" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="D4k-dA-G4W"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
                         </constraints>
@@ -32,6 +45,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="168" height="185"/>
+        <image name="LaunchBackdrop" width="390" height="844"/>
+        <image name="LaunchImage" width="192" height="192"/>
     </resources>
 </document>

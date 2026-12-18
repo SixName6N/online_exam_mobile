@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:online_exam/features/auth/presentation/widgets/role_toggle.dart';
+import 'package:online_exam/features/auth/widgets/role_toggle.dart';
+import 'package:online_exam/features/auth/data/auth_service.dart';
+import 'package:online_exam/features/student/presentation/student_home_page.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -12,210 +13,208 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   bool isTeacher = false;
   bool rememberMe = false;
+  bool isLoading = false;
+
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('กรุณากรอกอีเมลและรหัสผ่าน')),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+    try {
+      await AuthService.login(
+        email: email,
+        password: password,
+        isTeacher: isTeacher,
+      );
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const StudentHomePage()),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  InputDecoration _fieldDecoration(String hintText) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(color: Color(0xFF626B75), fontSize: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFC3C9CF)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFF005B7E), width: 1.5),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    const teal = Color(0xFF005B7E);
+    const fieldLabelStyle = TextStyle(
+      color: Color(0xFF1C2328),
+      fontWeight: FontWeight.w700,
+      fontSize: 14,
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
-          child: Padding(
-            padding: const EdgeInsetsGeometry.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/logo.png', width: 80, height: 80),
-
-                Text(
-                  'ExamHub',
-                  style: TextStyle(
-                    color: Color(0xFF015B7E),
-                    fontSize: 24,
-                    fontWeight: FontWeight(700),
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  'ระบบคลังข้อสอบและตรวจข้อสอบออนไลน์',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight(400)),
-                ),
-
-                const SizedBox(height: 20),
-
-                RoleToggle(
-                  isTeacher: isTeacher,
-                  onChanged: (val) => setState(() => isTeacher = val),
-                ),
-
-                const SizedBox(height:40),
-
-                Container(
-                  padding: EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 255, 255, 255),
-                    border: Border.all(
-                      color: Colors.grey.withValues(alpha: 0.3),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset('assets/images/logo.png', width: 86, height: 86),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'ExamHub',
+                    style: TextStyle(
+                      color: teal,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
                     ),
-
-                    borderRadius: BorderRadius.circular(8),
-
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withValues(alpha: 0.3),
-                        spreadRadius: 2,
-                        blurRadius: 5,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'รหัสบุคลากร หรือ อีเมลโรงเรียน',
-                      style: TextStyle(fontWeight:FontWeight(500)),
-                      ),
-
-                      const SizedBox(height: 5),
-
-                      TextFormField(
-                        decoration: InputDecoration(
-                          hintText: 'กรอกรหัสบุคลากร หรือ อีเมลโรงเรียน',
-                          hintStyle: TextStyle(
-                            fontSize: 13,
-                          ),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 15,
-                          ),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.grey.withValues(alpha: 0.3),
-                            ),
-                            borderRadius: BorderRadius.circular(8),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'ระบบคลังข้อสอบและตรวจข้อสอบออนไลน์',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF30383F), fontSize: 15),
+                  ),
+                  const SizedBox(height: 26),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: const Color(0xFFDDE2E6)),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x12002233),
+                          blurRadius: 12,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        RoleToggle(
+                          isTeacher: isTeacher,
+                          onChanged: (value) =>
+                              setState(() => isTeacher = value),
+                        ),
+                        const SizedBox(height: 22),
+                        const Text(
+                          'รหัสบุคลากร หรือ อีเมลโรงเรียน',
+                          style: fieldLabelStyle,
+                        ),
+                        const SizedBox(height: 7),
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: _fieldDecoration('name@school.ac.th'),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text('รหัสผ่าน', style: fieldLabelStyle),
+                        const SizedBox(height: 7),
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: true,
+                          scrollPadding: const EdgeInsets.only(bottom: 60),
+                          decoration: _fieldDecoration('กรอกรหัสผ่าน'),
+                        ),
+                        const SizedBox(height: 8),
+                        CheckboxListTile(
+                          value: rememberMe,
+                          onChanged: (value) =>
+                              setState(() => rememberMe = value ?? false),
+                          activeColor: teal,
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: const Text(
+                            'จดจำการเข้าสู่ระบบบนอุปกรณ์นี้',
+                            style: TextStyle(fontSize: 14),
                           ),
                         ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      Text('รหัสผ่าน', style: TextStyle(fontWeight: FontWeight(500)),),
-
-                      const SizedBox(height: 5),
-
-                      TextFormField(
-                        obscureText: true,
-                        decoration: InputDecoration(
-                          // isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 15,
-                          ),
-                          hintText: 'กรอกรหัสผ่าน',
-                          hintStyle: TextStyle(
-                            fontSize: 13,
-                          ),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.grey.withValues(alpha: 0.3),
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: Checkbox(
-                              value: rememberMe,
-                              onChanged: (val) =>
-                                  setState(() => rememberMe = val ?? false),
-                              activeColor: const Color(
-                                0xFF005B7E,
-                              ), // สีตอนติ๊กถูก
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  5,
-                                ), // ขอบมนเหมือนในรูป
-                              ),
-                              side: BorderSide(
-                                color: Colors.grey.withValues(
-                                  alpha: 0.5,
-                                ), // สีกรอบตอนยังไม่ติ๊ก
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 8),
-
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => rememberMe = !rememberMe),
-                            child: const Text('จดจำการเข้าสู่ระบบบนอุปกรณ์นี้'),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: FilledButton(
+                        const SizedBox(height: 10),
+                        FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: Color(0xFF015B7E),
+                            backgroundColor: teal,
+                            minimumSize: const Size(0, 50),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(11),
                             ),
                           ),
-
-                          onPressed: () {},
-                          child: Text('เข้าสู่ระบบ (Sign In)'),
+                          onPressed: isLoading ? null : _handleLogin,
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : const Text(
+                                  'เข้าสู่ระบบ (Sign In)',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-
-                const SizedBox(height: 60,),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    // mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'หากมีปํญหาโปรดติดต่อฝ่ายธุระการ',
-                        style: TextStyle(
-                          fontWeight: FontWeight(500),
-                          color: Color(0xFF015B7E),
-                          fontSize: 12,
-                          
-                        ),
-                      ),
-
-                      SizedBox(height: 10,),
-
-                      Text(
-                        '©​ SixName6N',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight(300)
-                          
-                        ),
-
-                        ),
-                    ],
+                  const SizedBox(height: 18),
+                  const Text(
+                    'หากมีปัญหาโปรดติดต่อฝ่ายธุรการ',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: teal, fontSize: 13),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  const Text(
+                    '© SixName6N',
+                    style: TextStyle(color: Color(0xFF30383F), fontSize: 12),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
